@@ -30,3 +30,6 @@ backend:
     limits:
       memory: 256Mi
       cpu: 128m
+monitoring:
+  backendServiceMonitor:
+    enabled: true

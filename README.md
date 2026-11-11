@@ -18,6 +18,7 @@ deploys the updated Helm release to Amazon EKS.
 | Kubernetes | Helm deployments and services, ALB Ingress, health probes, resource requests and limits, horizontal pod autoscaling, and PodDisruptionBudgets |
 | GitOps | Argo CD root and application definitions with automated sync, pruning, and self-healing |
 | CI/CD | GitHub Actions builds both app images, tags them by commit SHA, pushes to ECR, and updates Helm values for Argo CD to deploy |
+| Observability | kube-prometheus-stack provides Prometheus, Grafana, and Alertmanager; the backend exposes request and process metrics for Prometheus to scrape |
 | Cloud security | GitHub Actions OIDC, EKS Pod Identity, least-scoped workload permissions, Secrets Manager integration, and encrypted infrastructure |
 | Application operations | React frontend, Express API, PostgreSQL data layer, JWT authentication, readiness and liveness checks, and verified TLS to RDS |
 
@@ -53,6 +54,14 @@ cluster.
   compute, data services, IAM, encryption, and monitoring concerns.
 - **Git as the deployment source:** Argo CD reconciles the cluster against the
   Helm chart in the repository, including automated pruning and self-healing.
+- **Application metrics and alerting:** the Express API exposes `/metrics` with
+  default process metrics and HTTP request-duration metrics. A Prometheus
+  ServiceMonitor discovers the backend, while PrometheusRule alerts on a missing
+  scrape target and a sustained HTTP 5xx rate above 5%.
+- **Persistent observability stack:** Terraform installs kube-prometheus-stack
+  with Prometheus, Grafana, and Alertmanager. Prometheus and Grafana use EBS
+  `gp3` persistent volumes; Prometheus retains seven days of metrics. Grafana
+  and Prometheus remain internal and can be accessed with `kubectl port-forward`.
 
 ## Problems solved
 
@@ -92,12 +101,17 @@ JWT role-based authorization.
 Manager, CloudWatch, SNS  
 **Platform:** Terraform, Kubernetes, Docker, Helm, Argo CD, External Secrets
 Operator  
-**Delivery:** GitHub Actions, GitHub OIDC, Amazon ECR, EKS Pod Identity  
+**Delivery:** GitHub Actions, GitHub OIDC, Amazon ECR, EKS Pod Identity
+
+**Observability:** Prometheus, Grafana, Alertmanager
+
 **Application:** React, Vite, Node.js, Express, PostgreSQL
 
 ## Explore the repository
 
 - [`terraform/`](terraform/) — AWS infrastructure and cluster bootstrap roots
+- [`terraform/bootstrap/README.md`](terraform/bootstrap/README.md) — cluster
+  add-ons, monitoring access, and Grafana credential retrieval
 - [`helm/`](helm/) — app chart, Kubernetes templates, and environment values
 - [`gitops/`](gitops/) — Argo CD root and application definitions
 - [`app/`](app/) — frontend, backend, and local Docker Compose setup

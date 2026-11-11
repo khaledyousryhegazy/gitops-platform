@@ -33,3 +33,9 @@ variable "external_secrets_chart_version" {
   type        = string
   default     = "2.13.0"
 }
+
+variable "kube_prometheus_stack_chart_version" {
+  description = "Pinned kube-prometheus-stack Helm chart version (includes Prometheus and Grafana)."
+  type        = string
+  default     = "92.11.0"
+}
